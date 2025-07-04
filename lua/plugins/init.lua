@@ -1,0 +1,344 @@
+return {
+  {
+    "stevearc/conform.nvim",
+    event = "BufWritePre",
+    opts = {
+      formatters_by_ft = {
+        lua = { "stylua" },
+
+        javascript = { "eslint_d", "prettierd" },
+        javascriptreact = { "eslint_d", "prettierd" },
+        ["javascript.jsx"] = { "eslint_d", "prettierd" },
+
+        typescript = { "eslint_d", "prettierd" },
+        typescriptreact = { "eslint_d", "prettierd" },
+        ["typescript.tsx"] = { "eslint_d", "prettierd" },
+
+        css = { "prettierd" },
+        html = { "prettierd" },
+        json = { "prettierd" },
+        graphql = { "prettierd" },
+      },
+
+      format_on_save = {
+        -- These options will be passed to conform.format()
+        timeout_ms = 3000,
+        lsp_fallback = false,
+        -- async = true, -- TODO: test this?
+      },
+    },
+  },
+
+  {
+    "folke/ts-comments.nvim",
+    event = "VeryLazy",
+  },
+
+  {
+    "nvim-pack/nvim-spectre", -- project-wide search & replace
+    cmd = "Spectre",
+    keys = {
+      { "<leader>sr", "<cmd>lua require('spectre').toggle()<CR>", desc = "Search / replace (cwd)" },
+    },
+    opts = { open_cmd = "noswapfile vnew" },
+  },
+
+  {
+    "mfussenegger/nvim-lint",
+    opts = {
+      events = { "BufEnter", "BufWritePost", "BufReadPost", "InsertLeave" },
+      linters_by_ft = {
+        javascript = {
+          "eslint_d",
+        },
+        javascriptreact = {
+          "eslint_d",
+        },
+        ["javascript.jsx"] = {
+          "eslint_d",
+        },
+
+        typescript = {
+          "eslint_d",
+        },
+        typescriptreact = {
+          "eslint_d",
+        },
+        ["typescript.tsx"] = {
+          "eslint_d",
+        },
+        vue = {
+          "eslint_d",
+        },
+      },
+    },
+  },
+
+  {
+    "nvim-tree/nvim-tree.lua",
+    cmd = { "NvimTreeToggle", "NvimTreeFocus" },
+    opts = {
+
+      view = {
+        adaptive_size = true,
+      },
+      renderer = {
+        icons = {
+          glyphs = {
+            folder = {
+              open = "",
+            },
+          },
+        },
+      },
+    },
+  },
+
+  {
+    "windwp/nvim-ts-autotag",
+    event = "VeryLazy",
+    config = function()
+      require("nvim-ts-autotag").setup()
+    end,
+  },
+
+  {
+    "neovim/nvim-lspconfig",
+    config = function()
+      require "configs.lspconfig"
+    end,
+  },
+
+  {
+    "pmizio/typescript-tools.nvim",
+    event = { "BufReadPre", "BufNewFile" },
+    dependencies = { "nvim-lua/plenary.nvim" },
+
+    opts = {
+      settings = {
+        -- tsserver_max_ts_server_memory = 4096,
+        separate_diagnostic_server = true,
+        publish_diagnostic_on = "insert_leave",
+        complete_function_calls = true,
+        expose_as_code_action = "all",
+      },
+
+      on_attach = function(client, bufnr)
+        -- disable tsserver formatting; we use eslint_d / prettierd
+        client.server_capabilities.documentFormattingProvider = false
+
+        -- Standard NvChad mappings
+        require("nvchad.configs.lspconfig").on_attach(client, bufnr)
+
+        if client.server_capabilities.documentSymbolProvider then
+          require("nvim-navic").attach(client, bufnr)
+        end
+      end,
+    },
+  },
+
+  {
+    "nvim-treesitter/nvim-treesitter",
+    opts = {
+
+      ensure_installed = {
+        "vim",
+        "lua",
+        "html",
+        "css",
+        "vue",
+        "json5",
+        "regex",
+        "dockerfile",
+        "svelte",
+        "javascript",
+        -- "javascriptreact",
+        "typescript",
+        -- "typescriptreact",
+        "tsx",
+        "json",
+        "markdown",
+        "markdown_inline",
+        "vimdoc",
+      },
+    },
+  },
+
+  {
+    "williamboman/mason.nvim",
+    opts = {
+      ensure_installed = {
+        -- lua stuff
+        "lua-language-server",
+        "stylua",
+
+        -- web dev stuff
+        "css-lsp",
+        "html-lsp",
+        -- "typescript-language-server",
+        "tailwindcss-language-server",
+        "tsx",
+        -- "prettier",
+        "prettierd",
+        -- "eslint-lsp",
+        "eslint_d",
+      },
+    },
+  },
+
+  {
+    "lewis6991/gitsigns.nvim",
+    opts = {
+      current_line_blame = true, -- Toggle with `:Gitsigns toggle_current_line_blame`
+      current_line_blame_opts = {
+        virt_text = true,
+        virt_text_pos = "eol", -- 'eol' | 'overlay' | 'right_align'
+        delay = 0,
+        ignore_whitespace = false,
+        virt_text_priority = 100,
+      },
+      current_line_blame_formatter = " <author>, <author_time:%R> - <summary>",
+    },
+  },
+
+  {
+    "debugloop/telescope-undo.nvim",
+    keys = {
+      { "<leader>u", "<cmd>Telescope undo<CR>", desc = "Undo tree (Telescope)" },
+    },
+    config = function()
+      require("telescope").load_extension "undo"
+    end,
+  },
+
+  {
+    "nvim-telescope/telescope-fzf-native.nvim",
+    build = "make",
+    config = function()
+      require("telescope").load_extension "fzf"
+    end,
+  },
+
+  {
+    "nvim-telescope/telescope-frecency.nvim",
+    version = "*",
+    config = function()
+      require("telescope").load_extension "frecency"
+    end,
+  },
+
+  {
+    "nvim-telescope/telescope.nvim",
+    opts = {
+      extensions_list = { "themes", "terms", "fzf" },
+      extensions = {
+        fzf = {
+          fuzzy = true, -- enable fuzzy
+          override_generic_sorter = true, -- replace default sorter
+          override_file_sorter = true,
+          case_mode = "smart_case",
+        },
+        undo = {
+          initial_mode = "normal",
+        },
+      },
+      pickers = {
+        oldfiles = {
+          cwd_only = true,
+        },
+      },
+    },
+  },
+
+  {
+    "nvim-neotest/neotest",
+    dependencies = {
+      "thenbe/neotest-playwright",
+      dependencies = "nvim-telescope/telescope.nvim",
+    },
+    config = function()
+      require("neotest").setup {
+        adapters = {
+          require("neotest-playwright").adapter {
+            options = {
+              persist_project_selection = true,
+              enable_dynamic_test_discovery = true,
+            },
+          },
+        },
+      }
+    end,
+  },
+
+  {
+    "stevearc/dressing.nvim",
+    event = "VeryLazy",
+    opts = {
+      select = {
+        backend = { "builtin" },
+        builtin = {
+          relative = "cursor",
+          border = {
+            { " ", "CmpSel" },
+            { " ", "CmpSel" },
+            { " ", "CmpSel" },
+            { " ", "NormalFloat" },
+            { " ", "NormalFloat" },
+            { " ", "NormalFloat" },
+            { " ", "NormalFloat" },
+            { " ", "NormalFloat" },
+          },
+          override = function(conf)
+            conf.row = 1 -- 👈 move window 1 row *below* the cursor
+            conf.col = 0 -- keep horizontal aligned
+            conf.title_pos = "left" -- ✨ left-align the title
+            return conf
+          end,
+        },
+      },
+    },
+  },
+
+  {
+    "SmiteshP/nvim-navic",
+    event = "LspAttach",
+    dependencies = { "neovim/nvim-lspconfig", "nvim-tree/nvim-web-devicons" },
+    opts = {
+      lsp = { auto_attach = true },
+      highlight = true,
+      separator = " / ",
+      depth_limit = 3,
+    },
+
+    config = function(_, opts)
+      -- pull Navic’s highlight groups out of the cache ✨
+      dofile(vim.g.base46_cache .. "navic")
+
+      require("nvim-navic").setup(opts)
+    end,
+  },
+
+  {
+    "zbirenbaum/copilot.lua",
+    cmd = "Copilot",
+    build = ":Copilot auth",
+    event = "BufReadPost",
+    opts = {
+      suggestion = {
+        enabled = not vim.g.ai_cmp,
+        auto_trigger = true,
+        hide_during_completion = vim.g.ai_cmp,
+        keymap = {
+          accept = "<M-l>",
+          next = "<M-]>",
+          prev = "<M-[>",
+        },
+      },
+      panel = { enabled = false },
+      filetypes = {
+        markdown = true,
+        help = true,
+      },
+    },
+  },
+}
