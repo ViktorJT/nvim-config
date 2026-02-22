@@ -29,6 +29,40 @@ lspconfig.eslint.setup {
   capabilities = nvlsp.capabilities,
 }
 
+-- Ruff = linting only (no hover), quick-fix & organize imports via Conform/ruff
+lspconfig.ruff.setup {
+  on_attach = function(client, bufnr)
+    client.server_capabilities.hoverProvider = false -- prefer Pyright hover
+    nvlsp.on_attach(client, bufnr)
+  end,
+  capabilities = nvlsp.capabilities,
+}
+
+-- Pyright = type checking, no overlapping lint
+require("lspconfig").pyright.setup {
+  settings = {
+    pyright = {
+      -- Ruff will do organize-imports
+      disableOrganizeImports = true,
+    },
+    python = {
+      disableTaggedDiagnostics = { "unnecessary" },
+      analysis = {
+        -- Keep type checking, but don’t duplicate Ruff’s lint
+        typeCheckingMode = "basic",
+        diagnosticMode = "openFilesOnly",
+        diagnosticSeverityOverrides = {
+          reportUnusedVariable = "none", -- overlaps Ruff F841
+          reportUnusedImport = "none", -- overlaps Ruff F401
+          reportDuplicateImport = "none", -- overlaps Ruff F401/F811 cases
+          reportUnnecessaryTypeIgnoreComment = "none",
+          reportWildcardImportFromLibrary = "none",
+          reportUnusedExpression = "none", -- if Pyright emits this in your setup
+        },
+      },
+    },
+  },
+}
 -- using typescript-tools instead
 -- lspconfig.ts_ls.setup {
 --   on_attach = nvlsp.on_attach,

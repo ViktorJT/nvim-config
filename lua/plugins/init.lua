@@ -18,6 +18,15 @@ return {
         html = { "prettierd" },
         json = { "prettierd" },
         graphql = { "prettierd" },
+
+        python = {
+          -- To fix auto-fixable lint errors.
+          "ruff_fix",
+          -- To run the Ruff formatter.
+          "ruff_format",
+          -- To organize the imports.
+          "ruff_organize_imports",
+        },
       },
 
       format_on_save = {
@@ -155,6 +164,7 @@ return {
         -- "javascriptreact",
         "typescript",
         -- "typescriptreact",
+        "python",
         "tsx",
         "json",
         "markdown",
@@ -182,6 +192,8 @@ return {
         "prettierd",
         -- "eslint-lsp",
         "eslint_d",
+        "pyright",
+        "ruff",
       },
     },
   },
