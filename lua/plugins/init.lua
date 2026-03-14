@@ -148,30 +148,11 @@ return {
 
   {
     "nvim-treesitter/nvim-treesitter",
-    opts = {
-
-      ensure_installed = {
-        "vim",
-        "lua",
-        "html",
-        "css",
-        "vue",
-        "json5",
-        "regex",
-        "dockerfile",
-        "svelte",
-        "javascript",
-        -- "javascriptreact",
-        "typescript",
-        -- "typescriptreact",
-        "python",
-        "tsx",
-        "json",
-        "markdown",
-        "markdown_inline",
-        "vimdoc",
-      },
-    },
+    lazy = false,
+    config = function(plugin, opts)
+      vim.opt.rtp:prepend(plugin.dir .. "/runtime")
+      require("nvim-treesitter").setup(opts)
+    end,
   },
 
   {

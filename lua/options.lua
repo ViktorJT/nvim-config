@@ -1,5 +1,21 @@
 require "nvchad.options"
 
+-- Use OSC 52 over SSH (Pi), native clipboard locally (MacBook)
+if os.getenv "SSH_TTY" then
+  vim.g.clipboard = {
+    name = "OSC 52",
+    copy = {
+      ["+"] = require("vim.ui.clipboard.osc52").copy "+",
+      ["*"] = require("vim.ui.clipboard.osc52").copy "*",
+    },
+    paste = {
+      ["+"] = require("vim.ui.clipboard.osc52").paste "+",
+      ["*"] = require("vim.ui.clipboard.osc52").paste "*",
+    },
+  }
+end
+vim.opt.clipboard = "unnamedplus"
+
 -- 'Hybrid' line numbers (relative + current line)
 vim.wo.number = true
 vim.wo.relativenumber = true
@@ -53,6 +69,13 @@ vim.api.nvim_create_autocmd("CursorHold", {
   buffer = 0,
   callback = function()
     vim.diagnostic.open_float(nil, { focusable = false })
+  end,
+})
+
+-- Enable treesitter highlighting for all filetypes
+vim.api.nvim_create_autocmd("FileType", {
+  callback = function()
+    pcall(vim.treesitter.start)
   end,
 })
 
