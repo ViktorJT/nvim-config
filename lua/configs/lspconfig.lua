@@ -1,54 +1,47 @@
--- load defaults i.e lua_lsp
-require("nvchad.configs.lspconfig").defaults()
-
-local lspconfig = require "lspconfig"
-
-local servers = { "html", "cssls", "lua_ls", "tailwindcss" }
 local nvlsp = require "nvchad.configs.lspconfig"
 
--- lsps with default config
-for _, lsp in ipairs(servers) do
-  lspconfig[lsp].setup {
-    on_attach = nvlsp.on_attach,
-    on_init = nvlsp.on_init,
-    capabilities = nvlsp.capabilities,
-  }
-end
+-- Apply NvChad defaults (on_attach keybindings + capabilities) to all servers
+vim.lsp.config("*", {
+  on_attach = nvlsp.on_attach,
+  on_init = nvlsp.on_init,
+  capabilities = nvlsp.capabilities,
+})
 
--- configuring single server
-lspconfig.eslint.setup {
+-- Simple servers with no extra config
+vim.lsp.enable { "html", "cssls", "lua_ls", "tailwindcss" }
+
+-- ESLint: disable formatting (Conform handles it)
+vim.lsp.config("eslint", {
   on_attach = function(client, bufnr)
-    client.server_capabilities.documentFormattingProvider = false -- fully disable lsp formatting
-    client.server_capabilities.codeActionProvider.resolveProvider = false -- smaller payloads
-    require("nvchad.configs.lspconfig").on_attach(client, bufnr)
+    client.server_capabilities.documentFormattingProvider = false
+    client.server_capabilities.codeActionProvider = { resolveProvider = false }
+    nvlsp.on_attach(client, bufnr)
   end,
   settings = {
     codeActionOnSave = { enable = false }, -- Conform already fixes
     format = false,
   },
-  capabilities = nvlsp.capabilities,
-}
+})
+vim.lsp.enable "eslint"
 
--- Ruff = linting only (no hover), quick-fix & organize imports via Conform/ruff
-lspconfig.ruff.setup {
+-- Ruff: linting only, no hover (Pyright handles hover)
+vim.lsp.config("ruff", {
   on_attach = function(client, bufnr)
-    client.server_capabilities.hoverProvider = false -- prefer Pyright hover
+    client.server_capabilities.hoverProvider = false
     nvlsp.on_attach(client, bufnr)
   end,
-  capabilities = nvlsp.capabilities,
-}
+})
+vim.lsp.enable "ruff"
 
--- Pyright = type checking, no overlapping lint
-require("lspconfig").pyright.setup {
+-- Pyright: type checking, defer linting/imports to Ruff
+vim.lsp.config("pyright", {
   settings = {
     pyright = {
-      -- Ruff will do organize-imports
       disableOrganizeImports = true,
     },
     python = {
       disableTaggedDiagnostics = { "unnecessary" },
       analysis = {
-        -- Keep type checking, but don’t duplicate Ruff’s lint
         typeCheckingMode = "basic",
         diagnosticMode = "openFilesOnly",
         diagnosticSeverityOverrides = {
@@ -57,27 +50,10 @@ require("lspconfig").pyright.setup {
           reportDuplicateImport = "none", -- overlaps Ruff F401/F811 cases
           reportUnnecessaryTypeIgnoreComment = "none",
           reportWildcardImportFromLibrary = "none",
-          reportUnusedExpression = "none", -- if Pyright emits this in your setup
+          reportUnusedExpression = "none",
         },
       },
     },
   },
-}
--- using typescript-tools instead
--- lspconfig.ts_ls.setup {
---   on_attach = nvlsp.on_attach,
---   capabilities = nvlsp.capabilities,
---   init_options = {
---     preferences = {
---       disableSuggestions = true,
---     },
---   },
---   filetypes = {
---     "javascript",
---     "javascriptreact",
---     "javascript.jsx",
---     "typescript",
---     "typescriptreact",
---     "typescript.tsx",
---   },
--- }
+})
+vim.lsp.enable "pyright"

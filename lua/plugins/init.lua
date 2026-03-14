@@ -267,6 +267,37 @@ return {
     dependencies = {
       "thenbe/neotest-playwright",
       dependencies = "nvim-telescope/telescope.nvim",
+      "nvim-neotest/neotest-python",
+    },
+    keys = {
+      {
+        "<leader>tt",
+        function()
+          require("neotest").run.run()
+        end,
+        desc = "Run nearest test",
+      },
+      {
+        "<leader>tf",
+        function()
+          require("neotest").run.run(vim.fn.expand "%")
+        end,
+        desc = "Run file tests",
+      },
+      {
+        "<leader>ts",
+        function()
+          require("neotest").summary.toggle()
+        end,
+        desc = "Test summary",
+      },
+      {
+        "<leader>to",
+        function()
+          require("neotest").output_panel.toggle()
+        end,
+        desc = "Test output",
+      },
     },
     config = function()
       require("neotest").setup {
@@ -277,9 +308,114 @@ return {
               enable_dynamic_test_discovery = true,
             },
           },
+          require "neotest-python" {
+            dap = { justMyCode = false },
+            runner = "pytest",
+          },
         },
       }
     end,
+  },
+
+  {
+    "mfussenegger/nvim-dap",
+    dependencies = {
+      "mfussenegger/nvim-dap-python",
+      "rcarriga/nvim-dap-ui",
+      "nvim-neotest/nvim-nio",
+    },
+    keys = {
+      {
+        "<leader>db",
+        function()
+          require("dap").toggle_breakpoint()
+        end,
+        desc = "Toggle breakpoint",
+      },
+      {
+        "<leader>dc",
+        function()
+          require("dap").continue()
+        end,
+        desc = "Continue / start",
+      },
+      {
+        "<leader>di",
+        function()
+          require("dap").step_into()
+        end,
+        desc = "Step into",
+      },
+      {
+        "<leader>do",
+        function()
+          require("dap").step_over()
+        end,
+        desc = "Step over",
+      },
+      {
+        "<leader>dO",
+        function()
+          require("dap").step_out()
+        end,
+        desc = "Step out",
+      },
+      {
+        "<leader>dr",
+        function()
+          require("dap").repl.open()
+        end,
+        desc = "Open REPL",
+      },
+      {
+        "<leader>du",
+        function()
+          require("dapui").toggle()
+        end,
+        desc = "Toggle DAP UI",
+      },
+    },
+    config = function()
+      local dap = require "dap"
+      local dapui = require "dapui"
+
+      dapui.setup()
+
+      -- Auto-open/close UI with debug session
+      dap.listeners.after.event_initialized["dapui_config"] = function()
+        dapui.open()
+      end
+      dap.listeners.before.event_terminated["dapui_config"] = function()
+        dapui.close()
+      end
+      dap.listeners.before.event_exited["dapui_config"] = function()
+        dapui.close()
+      end
+
+      -- Use the active virtualenv python, falling back to system python
+      local python_path = (vim.g.python3_host_prog ~= nil and vim.g.python3_host_prog)
+        or (vim.fn.exepath "python3" ~= "" and vim.fn.exepath "python3")
+        or "python"
+
+      require("dap-python").setup(python_path)
+    end,
+  },
+
+  {
+    "linux-cultist/venv-selector.nvim",
+    branch = "regexp",
+    dependencies = { "neovim/nvim-lspconfig", "nvim-telescope/telescope.nvim" },
+    ft = "python",
+    keys = {
+      { "<leader>vs", "<cmd>VenvSelect<cr>", desc = "Select Python venv" },
+    },
+    opts = {
+      settings = {
+        search = {
+          venv_manager_patterns = { ".venv", "venv", ".virtualenvs" },
+        },
+      },
+    },
   },
 
   {
